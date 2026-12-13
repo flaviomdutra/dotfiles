@@ -1,16 +1,21 @@
 return {
   {
-    "sainnhe/edge",
+    "maxmx03/solarized.nvim",
     lazy = false,
     priority = 1000,
+    opts = {
+      transparent = {
+        enabled = true,
+      },
+    },
     init = function()
-      vim.g.edge_transparent_background = 1
+      vim.o.termguicolors = true
     end,
   },
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "edge",
+      colorscheme = "solarized",
     },
   },
 }
