@@ -1,11 +1,11 @@
 font-family = JetBrains Mono
 font-size = 14
 
-theme = One Half Dark
+theme = Catppuccin Mocha
 
-background-opacity = 0.95
+background-opacity = 1
 background-blur-radius = 20
-background = #031219
+background = #1e1e2e
 
 macos-option-as-alt = true
 

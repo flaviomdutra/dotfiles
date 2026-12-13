@@ -1,12 +1,13 @@
 return {
   {
-    "maxmx03/solarized.nvim",
+    "catppuccin/nvim",
+    name = "catppuccin",
     lazy = false,
     priority = 1000,
     opts = {
-      transparent = {
-        enabled = true,
-      },
+      flavour = "mocha",
+      term_colors = true,
+      transparent_background = false,
     },
     init = function()
       vim.o.termguicolors = true
@@ -15,7 +16,7 @@ return {
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "solarized",
+      colorscheme = "catppuccin",
     },
   },
 }

@@ -1,10 +1,10 @@
 onboarding = false
 
 [theme]
-name = "solarized"
+name = "catppuccin"
 auto_switch = false
 
 [theme.custom]
-accent = "#859900"
-active_row_bg = "#1c3b3d"
-selection_bg = "#29413b"
+accent = "#89b4fa"
+active_row_bg = "#1e1e2e"
+selection_bg = "#313244"
