@@ -8,3 +8,7 @@ go/
 nextjs-nodejs/
 .nvimlog
 manuteno-cli/
+herdr/session.json
+herdr/session-snapshots/
+herdr/*.log
+herdr/.plugins.lock

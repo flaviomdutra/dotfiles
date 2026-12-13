@@ -1,0 +1,10 @@
+onboarding = false
+
+[theme]
+name = "solarized"
+auto_switch = false
+
+[theme.custom]
+accent = "#859900"
+active_row_bg = "#1c3b3d"
+selection_bg = "#29413b"
