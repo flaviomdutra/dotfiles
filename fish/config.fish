@@ -2,7 +2,6 @@ alias vim="nvim"
 alias cd="z"
 alias cat="bat"
 alias grep="rg"
-alias codex="FORCE_COLOR=1 codex"
 
 set PATH "/opt/homebrew/bin:$PATH"
 set PATH "$HOME/.local/bin:$PATH"
