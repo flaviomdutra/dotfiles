@@ -1,0 +1,4 @@
+[sqlfluff]
+dialect = postgres
+# Leave layout and capitalization to pgFormatter.
+rules = aliasing,ambiguous,references,structure

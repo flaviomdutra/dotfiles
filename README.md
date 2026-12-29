@@ -1,84 +1,150 @@
-# Flavio’s dotfiles
+# Development dotfiles
 
-## Test locally on Ubuntu x86_64 or WSL2
+Ubuntu x86_64 (including WSL2) and Apple Silicon macOS use the same
+checkout at `~/.config`. The root ignore list excludes unrelated application
+directories. Review `git status -uall` before staging files.
 
-Run as your own user from the existing checkout. On minimal Ubuntu install
-git, curl and ca-certificates with apt first.
+## First installation
+
+On macOS, run `xcode-select --install` and finish the installer first.
+On Ubuntu, install Git, curl and CA certificates first. Run as your own user.
+Clone only into an absent or empty directory. If you already have a checkout,
+skip the clone. Review and merge any other existing configuration first.
 
 ```bash
+git clone --branch main https://github.com/flaviomdutra/dotfiles.git ~/.config
 bash ~/.config/setup.sh
 bash ~/.config/setup.sh check
 ```
 
-After testing, review the changes and publish when ready.
+The installer uses sudo for Ubuntu packages and runs the Homebrew and Herdr
+installers. It preserves externally managed Codex installations. Fish loads
+Homebrew, Mise and direnv. Review each project's .envrc before allowing it.
+The global runtime policy lives in mise/config.toml and projects can override it.
+
+## Commands
+
+Run `bash ~/.config/setup.sh COMMAND` with one of the following.
+
+| Command | Purpose |
+| --- | --- |
+| install | Default. Install dependencies, configure Git and Codex, restore the Neovim lockfile and verify tools |
+| check | Check Git identity, Codex link, shell commands and Mason tools |
+| update | Upgrade managed tools and plugins, backing up lazy-lock.json under ~/.local/state/dotfiles |
+| git | Include shared preferences and prompt for missing author details |
+| codex | Link the shared instructions into ~/.codex without replacing existing files |
+| aws | Add IAM Identity Center profiles or list existing AWS profiles |
+| tools | Install missing Mason packages after the initial setup |
+| shell | Make Homebrew Fish the login shell |
+| mobile | Prepare both mobile toolchains on Apple Silicon from a trusted project root |
+| mobile android / mobile ios | Prepare just one platform |
+| mobile check | Run both project doctors, or append android or ios to check one |
+| mobile start android / mobile start ios | Launch the selected virtual device |
+
+Updates do not pull Git changes or update the OS. Review lockfile changes before publishing.
+
+## Mobile development on Apple Silicon
+
+The base installer skips mobile dependencies. Ubuntu skips all mobile commands.
+For iOS, install full Xcode, select it as the active developer directory, complete
+first launch and install one iOS runtime with an available iPhone simulator.
+Android Studio is optional. The Android command uses the project's SDK tasks,
+then creates one Google APIs ARM64 device for API 36. To reuse a different
+compatible virtual device, export ANDROID_AVD_NAME before setup and launch.
+The emulator runs without Quick Boot snapshots to save space.
+
+After the base setup, open a new Fish shell in the mobile repository. Review
+mise.toml before trusting it. The project must provide the relevant tool pins
+and tasks (android:licenses, android:sdk, android:doctor and ios:doctor).
 
 ```bash
-cd ~/.config
-git status -sb
-git add Brewfile README.md setup.sh fish/config.fish ghostty/config
-git add nvim/setup-tools.lua nvim/lua/config/{lazy,options}.lua
-git diff --cached
-git commit -m "Set up Ubuntu and Apple Silicon from shared dotfiles"
-git push origin main
+mise trust
+bash ~/.config/setup.sh mobile
+mise run deps
+mise run ios:pods
+bash ~/.config/setup.sh mobile check
 ```
 
-## Install on an Apple Silicon Mac
+Accept Android licenses interactively. The Android doctor updates the project's
+local SDK path. For one platform, append android or ios to mobile and to
+mobile check. Skip the Pods step for Android-only development.
 
-Run `xcode-select --install` and finish the installation. Once main has the
-tested changes, clone into an absent or empty ~/.config. If it already has
-files, review and merge them separately before running setup. For a private
-repository, authenticate with GitHub first.
+Start one device at a time. Keep the Android emulator terminal open and
+run the app from another terminal in the same project.
 
 ```bash
-git clone --branch main https://github.com/flaviomdutra/dotfiles.git ~/.config &&
-  bash ~/.config/setup.sh &&
-  bash ~/.config/setup.sh check
+bash ~/.config/setup.sh mobile start android
+mise run android
 ```
-
-## What setup does
-
-The installer runs Homebrew and Herdr installers from their official sites,
-uses sudo for Ubuntu dependencies and leaves Bash and Zsh profiles alone.
-Fish loads Homebrew from its platform-specific path. Brew Bundle installs and upgrades the listed tools.
-An existing external Codex stays under its current manager. Mise installs
-the runtimes in mise/config.toml and upgrades floating versions. The first
-Neovim setup restores the plugin lockfile. Lazy’s LuaRocks integration is
-disabled because the current plugins do not require it.
-
-## Neovim tools
-
-After the initial setup, use these commands to install missing tools and
-verify package receipts and language server executables without running
-the full installer.
 
 ```bash
-bash ~/.config/setup.sh tools
-bash ~/.config/setup.sh check
+bash ~/.config/setup.sh mobile start ios
+mise run ios
 ```
 
-Mason manages Java (JDTLS, debugger and tests), Go, Python, Lua, Markdown
-and shell formatting. If Eclipse returns HTTP 404 or 410 for Mason’s
-JDTLS snapshot, setup uses the filename from Eclipse’s latest.txt for
-that run only. The fallback may install a newer development snapshot.
-Use `:MasonLog` for installation errors and `:checkhealth vim.lsp` in an
-open project to inspect running servers. Inline graphics and remote plugin
-providers are optional.
+## Remote databases
 
-To try Fish, run `/home/linuxbrew/.linuxbrew/bin/fish` on Ubuntu or
-`/opt/homebrew/bin/fish` on macOS. Optionally make it the login
-shell with `bash ~/.config/setup.sh shell`, then log out and back in.
+The Mac Brewfile installs DBeaver Community for remote PostgreSQL connections.
+Install DBeaver separately on Windows. Setup does not install a PostgreSQL
+server or create a database. Keep connection details outside this repository.
 
-Ghostty and fonts install via Homebrew on macOS. On WSL, install JetBrainsMono
-Nerd Font on Windows too and select it in Windows Terminal. Optional WSLg
-Ghostty install uses `sudo snap install ghostty --classic`. Command-key
-bindings in ghostty/config are designed for macOS.
+## Private configuration
 
-## Updates
+Git reads the ignored git/config file, which includes git/preferences.
+Inspect the combined global settings with `git config --global --includes --list`.
+Use repository-local author settings when needed. Pulls require a fast-forward.
+The shared Codex instructions are in codex/AGENTS.md. Start a new session
+after installation. For parallel changes use separate worktrees, for example
+`git worktree add -b feature/example ../feature-example` from a project checkout.
 
-```bash
-bash ~/.config/setup.sh update
-```
+## AWS profiles
 
-This upgrades older managed Mason tools using the registry and runs Lazy sync to update plugins, backing up
-the previous lockfile under ~/.local/state/dotfiles. Review git diff afterward.
-It does not pull Git changes, upgrade the entire OS or update external Codex.
+Run `bash ~/.config/setup.sh aws add` for each organization. Enter a short
+alias, space-separated environments and an optional workload region. For
+example, `acme` and `dev staging prd` create three named profiles. Leave
+the region blank to choose it separately in each AWS wizard. Select the
+correct account and permission set each time. Use a distinct SSO session
+name per organization, reusing it for profiles in the same session.
+Existing profiles are skipped. To edit one run `aws configure sso --profile NAME`.
+
+The AWS CLI owns all profile data. On WSL check whether ~/.aws is shared
+with Windows before editing it. The old ~/.local/share/dotfiles/aws file
+is no longer read. No profiles or credentials are stored in this repository.
+
+| Fish command | Action |
+| --- | --- |
+| `awsenv` | Pick a native profile with fzf |
+| `awsenv list` | List native profiles |
+| `awsenv acme dev` | Select acme-dev |
+| `awsenv personal` | Select an existing profile by its full name |
+| `awsenv current` | Show the active selection and query the effective caller |
+| `awsenv login` | Refresh the selected direct SSO session |
+| `awsenv off` | Clear AWS_PROFILE for this shell |
+
+The selector verifies the caller through STS before switching. For direct
+SSO profiles it attempts login if verification fails. Other profiles use
+the native credential chain. Use the picker for names matching a command.
+Review the displayed account and region before changes. Prompt markers
+are based on naming conventions, not permissions. Clearing AWS_PROFILE
+does not sign out or disable other sources of credentials.
+
+## Neovim
+
+LazyVim covers JavaScript, TypeScript, React/TSX, Go, Java, Python, Markdown,
+JSON, YAML, Docker, Tailwind and Terraform. Use project dependencies for ESLint
+rules and framework-specific types. Open a project and run `:checkhealth vim.lsp`.
+Mason manages editor tools including Terraform. OpenTofu is available as
+`tofu` in the shell. If Eclipse removes Mason's JDTLS snapshot, setup tries
+Eclipse's current snapshot for that process. Inspect failures in `:MasonLog`.
+LuaRocks integration is disabled. Inline graphics are optional.
+
+### PostgreSQL editing
+
+Open a .sql file in Neovim. Tree-sitter highlights SQL, pgFormatter runs
+through Conform (Space c f or normal LazyVim autoformat), and SQLFluff
+reports diagnostics. Use a project .pg_format for formatting preferences.
+The user config in sqlfluff/.sqlfluff defaults to PostgreSQL and leaves
+layout to pgFormatter. Project .sqlfluff settings take precedence.
+Use :ConformInfo to inspect formatting and :lua vim.diagnostic.open_float()
+to inspect diagnostics. No connection or database server is required.
+Run `bash ~/.config/setup.sh tools` on an existing installation.

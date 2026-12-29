@@ -9,6 +9,7 @@ for prefix in /opt/homebrew /home/linuxbrew/.linuxbrew
     end
 end
 fish_add_path -g "$HOME/.docker/bin" "$HOME/.local/bin"
+
 set -gx EDITOR nvim
 status is-interactive; or return
 
@@ -21,3 +22,5 @@ command -q fzf; and fzf --fish | source
 
 command -q mise; and mise activate fish | source
 command -q zoxide; and zoxide init fish | source
+
+command -q direnv; and direnv hook fish | source

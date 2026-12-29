@@ -1,0 +1,17 @@
+[init]
+    defaultBranch = main
+[core]
+    editor = nvim
+    autocrlf = input
+[fetch]
+    prune = true
+[push]
+    autoSetupRemote = true
+[pull]
+    ff = only
+[rerere]
+    enabled = true
+[diff]
+    algorithm = histogram
+[merge]
+    conflictStyle = zdiff3

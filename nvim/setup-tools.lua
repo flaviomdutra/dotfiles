@@ -15,6 +15,20 @@ local tools = {
   "marksman",
   "stylua",
   "shfmt",
+  "pgformatter",
+  "sqlfluff",
+  "vtsls",
+  "eslint-lsp",
+  "prettier",
+  "json-lsp",
+  "yaml-language-server",
+  "tailwindcss-language-server",
+  "dockerfile-language-server",
+  "docker-compose-language-service",
+  "hadolint",
+  "terraform",
+  "terraform-ls",
+  "tflint",
 }
 
 local function check()
@@ -24,7 +38,28 @@ local function check()
       table.insert(missing, name)
     end
   end
-  for _, cmd in ipairs({ "jdtls", "gopls", "pyright-langserver", "ruff", "lua-language-server", "marksman" }) do
+  for _, cmd in ipairs({
+    "jdtls",
+    "gopls",
+    "pyright-langserver",
+    "ruff",
+    "lua-language-server",
+    "marksman",
+    "vtsls",
+    "vscode-eslint-language-server",
+    "prettier",
+    "pg_format",
+    "sqlfluff",
+    "vscode-json-language-server",
+    "yaml-language-server",
+    "tailwindcss-language-server",
+    "docker-langserver",
+    "docker-compose-langserver",
+    "terraform",
+    "terraform-ls",
+    "tflint",
+    "hadolint",
+  }) do
     if vim.fn.executable(base .. "/bin/" .. cmd) == 0 then
       table.insert(missing, "bin/" .. cmd)
     end

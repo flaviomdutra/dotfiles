@@ -1,10 +1,13 @@
-%w[fish bat fd ripgrep fzf zoxide starship mise neovim lazygit tree-sitter-cli].each do |tool|
-  brew tool
-end
+# Shell and navigation
+%w[fish bat fd ripgrep fzf zoxide starship direnv].each { |name| brew name }
+
+# Development and infrastructure
+%w[mise neovim lazygit tree-sitter-cli gh uv pnpm jq yq shellcheck awscli opentofu].each { |name| brew name }
 
 cask "codex" unless ENV["EXTERNAL_CODEX"] == "1"
 
 if OS.mac?
+  cask "dbeaver-community", greedy: true
   cask "ghostty", greedy: true
   cask "font-jetbrains-mono"
   cask "font-jetbrains-mono-nerd-font"

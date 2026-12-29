@@ -3,3 +3,24 @@ disabled=false
 
 [cmd_duration]
 format="[$duration]($style) "
+
+[aws]
+force_display = true
+format = '[$symbol($profile )(\($region\) )]($style)'
+symbol = 'AWS '
+style = 'bold yellow'
+
+[custom.production]
+when = 'case "$AWS_PROFILE" in *-prd|*-prod|*-production|prd|prod|production|*-PRD|*-PROD|*-PRODUCTION) exit 0 ;; *) exit 1 ;; esac'
+shell = ["sh"]
+format = '[ PRD ](bold white bg:red) '
+
+[custom.development]
+when = 'case "$AWS_PROFILE" in *-dev|*-development|*-DEV) exit 0 ;; *) exit 1 ;; esac'
+shell = ["sh"]
+format = '[ DEV ](bold green) '
+
+[custom.staging]
+when = 'case "$AWS_PROFILE" in *-staging|*-stage|*-stg|*-STG) exit 0 ;; *) exit 1 ;; esac'
+shell = ["sh"]
+format = '[ STG ](bold yellow) '
