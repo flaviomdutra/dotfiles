@@ -3,18 +3,21 @@ alias cd="z"
 alias cat="bat"
 alias grep="rg"
 
-set PATH "/opt/homebrew/bin:$PATH"
-set PATH "$HOME/.local/bin:$PATH"
-set PATH "$HOME/.docker/bin:$PATH"
-
-set -Ux EDITOR nvim
+for prefix in /opt/homebrew /home/linuxbrew/.linuxbrew
+    if test -x $prefix/bin/brew
+        fish_add_path -g $prefix/bin $prefix/sbin
+    end
+end
+fish_add_path -g "$HOME/.docker/bin" "$HOME/.local/bin"
+set -gx EDITOR nvim
+status is-interactive; or return
 
 set -x STARSHIP_CONFIG ~/.config/starship/starship.toml
-starship init fish | source
+command -q starship; and starship init fish | source
 
 set -gx BAT_THEME "Catppuccin Mocha"
 set -gx FZF_CTRL_T_OPTS "--style full --walker-skip .git,node_modules,target --preview 'bat -n --color=always {}' --bind 'ctrl-/:change-preview-window(down|hidden|)'"
-fzf --fish | source
+command -q fzf; and fzf --fish | source
 
-mise activate fish | source
-zoxide init fish | source
+command -q mise; and mise activate fish | source
+command -q zoxide; and zoxide init fish | source
