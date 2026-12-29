@@ -4,10 +4,12 @@ alias grep="rg"
 
 for prefix in /opt/homebrew /home/linuxbrew/.linuxbrew
     if test -x $prefix/bin/brew
-        fish_add_path -g $prefix/bin $prefix/sbin
+        fish_add_path -g $prefix/bin $prefix/sbin $prefix/opt/libpq/bin
     end
 end
-fish_add_path -g "$HOME/.docker/bin" "$HOME/.local/bin"
+# Prefer Homebrew's kubectl over Docker Desktop's bundled copy.
+fish_add_path -g --append --move "$HOME/.docker/bin"
+fish_add_path -g "$HOME/.local/bin"
 
 set -gx EDITOR nvim
 status is-interactive; or return

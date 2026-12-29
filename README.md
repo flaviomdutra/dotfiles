@@ -98,7 +98,13 @@ bash ~/.config/setup.sh mobile start ios
 mise run ios
 ```
 
-## Remote databases
+## Monitoring, Kubernetes and PostgreSQL
+
+On macOS and Ubuntu (including WSL2), Homebrew installs `btop`, `kubectl`
+and `helm`. Fish prefers Homebrew's `kubectl` over Docker Desktop's copy.
+Fish also loads the PostgreSQL client tools from Homebrew's `libpq`.
+For a Docker database with a published port, connect with
+`psql -h localhost -p PORT -U USER -d DATABASE` using your host port.
 
 The Mac Brewfile installs DBeaver Community for remote PostgreSQL connections.
 Install DBeaver separately on Windows. Setup does not install a PostgreSQL
