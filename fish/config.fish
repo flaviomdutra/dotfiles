@@ -1,5 +1,4 @@
 alias vim="nvim"
-alias cd="z"
 alias cat="bat"
 alias grep="rg"
 
