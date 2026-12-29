@@ -7,6 +7,7 @@
 cask "codex" unless ENV["EXTERNAL_CODEX"] == "1"
 
 if OS.mac?
+  cask "bruno", greedy: true
   cask "dbeaver-community", greedy: true
   cask "ghostty", greedy: true
   cask "font-jetbrains-mono"
