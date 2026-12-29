@@ -22,6 +22,22 @@ installers. It preserves externally managed Codex installations. Fish loads
 Homebrew, Mise and direnv. Review each project's .envrc before allowing it.
 The global runtime policy lives in mise/config.toml and projects can override it.
 
+## Project package managers
+
+Keep pnpm and uv out of Homebrew and the global Mise config. In a trusted
+project with pinned tools, run `mise install` from its root. If a project
+needs a new pin, choose the matching command below and replace VERSION
+with the version required by the project.
+
+```bash
+mise use --pin pnpm@VERSION
+mise use --pin uv@VERSION
+```
+
+Run only the command the project needs. Keep pnpm consistent with the
+`packageManager` field in package.json and preserve the existing lockfile.
+Review the project configuration diff before committing.
+
 ## Commands
 
 Run `bash ~/.config/setup.sh COMMAND` with one of the following.

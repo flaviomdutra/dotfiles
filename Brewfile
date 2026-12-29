@@ -2,7 +2,7 @@
 %w[fish bat fd ripgrep fzf zoxide starship direnv].each { |name| brew name }
 
 # Development and infrastructure
-%w[mise neovim lazygit tree-sitter-cli gh uv pnpm jq yq shellcheck awscli opentofu].each { |name| brew name }
+%w[mise neovim lazygit tree-sitter-cli gh jq yq shellcheck awscli opentofu].each { |name| brew name }
 
 cask "codex" unless ENV["EXTERNAL_CODEX"] == "1"
 
