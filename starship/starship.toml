@@ -1,26 +1,49 @@
-[line_break]
-disabled=false
+# Catppuccin Mocha. Keep Starship's automatic project and runtime detection.
+palette = 'mocha'
+format = '$all$cmd_duration${custom.production}$aws$line_break$character'
 
-[cmd_duration]
-format="[$duration]($style) "
+[palettes.mocha]
+muted = '#a6adc8'
+text = '#cdd6f4'
+teal = '#94e2d5'
+blue = '#89b4fa'
+mauve = '#cba6f7'
+peach = '#fab387'
+green = '#a6e3a1'
+red = '#f38ba8'
+
+[directory]
+style = 'bold blue'
+truncation_length = 3
+truncation_symbol = '…/'
+
+[git_branch]
+format = '[$symbol$branch]($style) '
+style = 'mauve'
+
+[git_status]
+style = 'peach'
 
 [aws]
 force_display = true
-format = '[$symbol($profile )(\($region\) )]($style)'
-symbol = 'AWS '
-style = 'bold yellow'
+format = '[aws ](teal)([$profile](bold text))([ · $region](muted))'
 
+# Keep the full AWS profile visible. Flag production without repeating its suffix.
 [custom.production]
-when = 'case "$AWS_PROFILE" in *-prd|*-prod|*-production|prd|prod|production|*-PRD|*-PROD|*-PRODUCTION) exit 0 ;; *) exit 1 ;; esac'
-shell = ["sh"]
-format = '[ PRD ](bold white bg:red) '
+when = '''
+profile=${AWS_PROFILE:-$AWS_DEFAULT_PROFILE}
+case "${profile##*-}" in
+  [Pp][Rr][Dd]|[Pp][Rr][Oo][Dd]|[Pp][Rr][Oo][Dd][Uu][Cc][Tt][Ii][Oo][Nn]) exit 0 ;;
+  *) exit 1 ;;
+esac
+'''
+shell = ['sh']
+format = '[●](bold red) '
 
-[custom.development]
-when = 'case "$AWS_PROFILE" in *-dev|*-development|*-DEV) exit 0 ;; *) exit 1 ;; esac'
-shell = ["sh"]
-format = '[ DEV ](bold green) '
+[cmd_duration]
+min_time = 3000
+format = '[$duration](muted) '
 
-[custom.staging]
-when = 'case "$AWS_PROFILE" in *-staging|*-stage|*-stg|*-STG) exit 0 ;; *) exit 1 ;; esac'
-shell = ["sh"]
-format = '[ STG ](bold yellow) '
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'
