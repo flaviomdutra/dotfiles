@@ -30,7 +30,9 @@ install_android() {
   mise exec -- sdkmanager --sdk_root="$ANDROID_HOME" emulator
   if ! android_device_exists; then
     mise exec -- sdkmanager --sdk_root="$ANDROID_HOME" "$image"
-    mise exec -- avdmanager create avd --name "$avd" --package "$image" --device pixel_6 <<< no
+    # avdmanager infers the SDK root from the tools directory, which Mise keeps separately.
+    AVDMANAGER_OPTS="${AVDMANAGER_OPTS:-} -Dcom.android.sdkmanager.toolsdir=\"$ANDROID_HOME/cmdline-tools/latest\"" \
+      mise exec -- avdmanager create avd --name "$avd" --package "$image" --device pixel_6 <<< no
   fi
 }
 
