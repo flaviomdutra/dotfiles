@@ -2,6 +2,7 @@ return {
   {
     "nvim-tree/nvim-tree.lua",
     dependencies = { "nvim-tree/nvim-web-devicons" },
+    ft = "directory",
     cmd = { "NvimTreeToggle", "NvimTreeOpen", "NvimTreeFindFile" },
     keys = {
       {
