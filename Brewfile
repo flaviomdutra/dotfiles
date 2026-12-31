@@ -4,6 +4,7 @@
 # Development and infrastructure
 %w[mise neovim lazygit tree-sitter-cli gh jq yq shellcheck awscli opentofu].each { |name| brew name }
 %w[kubernetes-cli helm libpq].each { |name| brew name }
+brew "icu4c" if OS.linux? # Marksman
 
 cask "codex" unless ENV["EXTERNAL_CODEX"] == "1"
 
