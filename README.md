@@ -2,28 +2,93 @@
 
 One checkout configures Fish, Neovim, Git, Codex and development tools on **Ubuntu x86_64** (including WSL2) and **Apple Silicon macOS**. The repository lives directly at `~/.config` so applications can read their settings there. Mobile development is optional and runs only on macOS.
 
-[Installation](#installation) · [Command reference](#command-reference) · [Daily workflow](#daily-workflow) · [AWS](#aws-profiles) · [Neovim](#neovim) · [Mobile](#mobile-development) · [Maintenance](#maintenance) · [Troubleshooting](#troubleshooting)
+[Windows](#windows-with-wsl2) · [macOS](#macos-on-apple-silicon) · [Installation](#installation) · [Command reference](#command-reference) · [Daily workflow](#daily-workflow) · [AWS](#aws-profiles) · [Neovim](#neovim) · [Mobile](#mobile-development) · [Maintenance](#maintenance) · [Troubleshooting](#troubleshooting)
+
+## Manual installation checklist
+
+Choose the host you are setting up. Only the **required** steps are needed for the base installer. The other steps depend on which applications and projects you use.
+
+| Component | Windows with WSL2 | Apple Silicon macOS |
+| --- | --- | --- |
+| System prerequisites | Install WSL2, Ubuntu and Git inside Ubuntu | Install Apple Command Line Tools |
+| Terminal and fonts | Windows Terminal and the Nerd Font on Windows | Ghostty and fonts installed automatically |
+| API and database clients | Install Bruno and DBeaver on Windows if needed | Both installed automatically |
+| Containers | Optional Docker Desktop with WSL integration | Optional Docker Desktop for Apple Silicon |
+| Android and iOS | Mobile commands skip Ubuntu | Full Xcode and one iOS runtime for iOS. Android tooling via the optional mobile installer |
+
+### Windows with WSL2
+
+**Required for a fresh Windows machine**
+
+1. Open PowerShell as Administrator and install [WSL with Ubuntu](https://learn.microsoft.com/en-us/windows/wsl/install). Skip the install command if Ubuntu is already installed.
+
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+
+2. Restart Windows if prompted. Launch Ubuntu and create your Linux username and password. Back in PowerShell, update WSL and verify that Ubuntu shows version **2**.
+
+   ```powershell
+   wsl --update
+   wsl --list --verbose
+   ```
+
+   If the version is 1, run `wsl --set-version Ubuntu 2` using the exact distribution name shown in the list.
+
+3. In **Ubuntu**, install the dependencies for cloning and running the installer. Native Ubuntu users can start here.
+
+   ```bash
+   sudo apt-get update
+   sudo apt-get install -y git curl ca-certificates
+   ```
+
+4. Continue to [Installation](#installation) **inside Ubuntu**. Keep the checkout in the Linux home directory. A separate Windows installation of Git, Node.js, Python or Homebrew is unnecessary for this workflow.
+
+**Windows applications and fonts**
+
+- [ ] **[Windows Terminal](https://learn.microsoft.com/en-us/windows/terminal/install)** — install it if missing. Select the Ubuntu profile for development.
+- [ ] **[JetBrainsMono Nerd Font](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip)** — extract the archive and install the regular, bold, italic and bold italic Mono faces on Windows. In Windows Terminal, go to **Settings → Profiles → Ubuntu → Appearance → Font face**, select the installed JetBrainsMono Nerd Font Mono family and save. The installer also installs Linux fonts, which Windows Terminal cannot use directly.
+- [ ] **[DBeaver Community](https://dbeaver.io/download/)** — install the Windows edition for remote PostgreSQL connections. Allow the driver download on first connection.
+- [ ] **[Bruno](https://www.usebruno.com/downloads)** — install the Windows edition to open API collections.
+- [ ] **[Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/)** — only for container workloads. Start Docker Desktop, use the WSL2 engine, then enable Ubuntu under **Settings → Resources → WSL Integration**. Apply the changes. Follow the [Docker WSL guide](https://docs.docker.com/desktop/features/wsl/) if you already have Docker Engine inside Ubuntu.
+
+### macOS on Apple Silicon
+
+**Required for a fresh Mac**
+
+1. Open Terminal and run `uname -m`. Use a native terminal reporting `arm64`.
+2. Install Apple's Command Line Tools if missing. Wait for the graphical installer to finish.
+
+   ```bash
+   xcode-select --install
+   ```
+
+3. Verify the active developer directory and Git, then continue to [Installation](#installation).
+
+   ```bash
+   xcode-select -p
+   git --version
+   ```
+
+The [Brewfile](Brewfile) installs Ghostty, Bruno, DBeaver Community, JetBrains Mono and JetBrainsMono Nerd Font. Skip separate downloads for those apps and fonts.
+
+**Optional Mac installations**
+
+- [ ] **iOS development** — install [Xcode](https://developer.apple.com/xcode/). Launch it, accept the license and complete first launch. In **Xcode → Settings → Components**, install [one iOS Simulator runtime](https://developer.apple.com/documentation/xcode/installing-additional-simulator-runtimes). If no iPhone appears, create one under **Window → Devices and Simulators → Simulators**.
+- [ ] **Android development** — use the [mobile commands](#mobile-development) after the base setup. Android Studio is optional. Review the SDK licenses when prompted. The installer handles Watchman, the Android emulator and the ARM64 image.
+- [ ] **Containers** — install [Docker Desktop for Apple Silicon](https://docs.docker.com/desktop/setup/install/mac-install/) only if you run containers on the Mac. Skip it when using Windows for Docker.
+
+If you installed Xcode in its standard location, select it and check for an available iPhone before running the iOS setup.
+
+```bash
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+xcodebuild -version
+xcrun simctl list devices available
+```
 
 ## Installation
 
-### 1. Prepare the machine
-
-**Ubuntu or WSL2** — run inside Ubuntu.
-
-```bash
-sudo apt-get update
-sudo apt-get install -y git curl ca-certificates
-```
-
-**Apple Silicon Mac** — open Terminal and finish the developer tools installation before continuing.
-
-```bash
-xcode-select --install
-```
-
-Use a native ARM64 terminal. Full Xcode is only required for iOS development.
-
-### 2. Clone and install
+### 1. Clone and install
 
 Run as your own user. The installer requests elevated privileges for specific system operations. Review the scripts before running them, especially on a machine with existing configuration.
 
@@ -39,7 +104,7 @@ bash ~/.config/setup.sh
 
 The installer prepares system dependencies, installs Homebrew if missing, applies the [Brewfile](Brewfile), builds Bat's theme cache and installs or upgrades global Mise tools. It runs the Herdr installer, configures Git and Codex, restores the Neovim plugin lockfile, installs editor tools and runs checks. Enter your Git author details if prompted.
 
-### 3. Start Fish
+### 2. Start Fish
 
 Try the installed shell with the command for your platform.
 
@@ -54,9 +119,9 @@ To make Fish your login shell, run the following command, then sign out and back
 bash ~/.config/setup.sh shell
 ```
 
-On WSL, install **JetBrainsMono Nerd Font** on Windows and select it in Windows Terminal. The Ubuntu font installation only covers Linux applications. On macOS, open Ghostty.
+On WSL, reopen the Ubuntu profile in Windows Terminal. On macOS, open Ghostty.
 
-### 4. Verify and sign in
+### 3. Verify and sign in
 
 ```bash
 bash ~/.config/setup.sh check
@@ -65,7 +130,15 @@ gh auth status
 codex login
 ```
 
-GitHub and Codex sign-in are independent of the installer. Configure [AWS profiles](#aws-profiles) separately if needed.
+### 4. Finish local configuration
+
+The installer checks command availability. Complete these account and application steps separately on each machine.
+
+- [ ] Authenticate GitHub and Codex using the commands above. For SSH remotes, configure your GitHub SSH key on the machine that runs Git.
+- [ ] Configure [AWS profiles](#aws-profiles) and any authorized Kubernetes contexts. Confirm the active account and cluster before use.
+- [ ] Recreate database connections in DBeaver and open project collections in Bruno. Keep passwords, certificates and API tokens outside Git.
+- [ ] If you installed Docker Desktop, start it and run `docker version` and `docker compose version` in Ubuntu or macOS. Confirm that both client and server appear in the first command.
+- [ ] For mobile signing, restore the required certificates, provisioning access and Android keystore from your secure backup before release builds.
 
 ## Command reference
 
